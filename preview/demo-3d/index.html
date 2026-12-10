@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Leight in 3D: example</title>
+<!--
+  A comparison page, not part of the game: the same Blender models as the game's 3D pictures
+  (public/pieces3d, made by art3d/build.py), shown live with three.js. Drag to turn, scroll or
+  pinch to zoom, tap a piece to make it hop.
+-->
+<style>
+  :root { --bg: #f6eefb; --bg2: #e8e4fb; --ink: #2a1f55; --soft: #6a5f8f; --accent: #ff4f9a; --card: rgba(255,255,255,0.82); }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body { font: 15px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--ink); background: linear-gradient(160deg, var(--bg), var(--bg2)); overflow: hidden; }
+  #view { position: fixed; inset: 0; display: block; width: 100%; height: 100%; touch-action: none; }
+  header { position: fixed; top: max(12px, env(safe-area-inset-top)); left: max(12px, env(safe-area-inset-left)); right: max(12px, env(safe-area-inset-right)); display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-start; justify-content: space-between; pointer-events: none; }
+  .card { pointer-events: auto; background: var(--card); backdrop-filter: blur(6px); border-radius: 14px; padding: 10px 14px; box-shadow: 0 4px 18px rgba(42,31,85,0.12); max-width: 34rem; }
+  h1 { font-size: 1.15rem; margin: 0 0 2px; }
+  p { margin: 0; color: var(--soft); font-size: 0.9rem; }
+  .buttons { display: flex; gap: 8px; flex-wrap: wrap; }
+  button, a.btn { font: inherit; font-weight: 600; border: 2px solid var(--ink); background: #fff; color: var(--ink); border-radius: 999px; padding: 6px 14px; cursor: pointer; text-decoration: none; }
+  button.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+  #status { position: fixed; bottom: max(14px, env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%); font-size: 0.85rem; color: var(--soft); background: var(--card); padding: 4px 12px; border-radius: 999px; }
+</style>
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+} }
+</script>
+</head>
+<body>
+<canvas id="view"></canvas>
+<header>
+  <div class="card">
+    <h1>Leight in real 3D: an example</h1>
+    <p>The same Blender models as the game's 3D pictures, drawn live. Drag to turn the board, scroll or pinch to zoom, tap a piece to make it hop.</p>
+  </div>
+  <div class="card buttons">
+    <button id="auto" class="on" type="button">Pieces hop by themselves</button>
+    <button id="spin" type="button">Turn slowly</button>
+    <a class="btn" href="../">Back to the game</a>
+  </div>
+</header>
+<div id="status">Loading the models…</div>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+const PIECES = ['tuxedo-cat', 'tabby-cat', 'black-cat', 'siamese-cat', 'top-hat', 'dice', 'crown'];
+// Seat colours and board ring colours, as in the game's default theme.
+const SEATS = ['#ff4f6d', '#ff9a2e', '#3fb6ff', '#9b6bff', '#2fcf8a', '#ffcf2e', '#ff6fd0'];
+const RINGS = ['#f6a9c6', '#9fd8f6', '#fbd77c', '#a5e6b4'];
+const RIM = '#2a1f55';
+const N = 7, STEP = 1.08, TILE_H = 0.34;
+
+const canvas = document.getElementById('view');
+const status = document.getElementById('status');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.NeutralToneMapping;
+
+const scene = new THREE.Scene();
+// A soft studio round the board, for the silver and gold to reflect (like the sky in the Blender renders).
+scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture;
+scene.environmentIntensity = 0.6;
+const camera = new THREE.PerspectiveCamera(34, 1, 0.1, 100);
+camera.position.set(5.5, 8.2, 9.5);
+const controls = new OrbitControls(camera, canvas);
+controls.target.set(0, 0.4, 0);
+controls.enableDamping = true;
+controls.minDistance = 5;
+controls.maxDistance = 22;
+controls.maxPolarAngle = Math.PI * 0.47;
+controls.autoRotateSpeed = 0.8;
+
+scene.add(new THREE.HemisphereLight('#ffffff', '#b9a9d9', 1.6));
+const sun = new THREE.DirectionalLight('#ffffff', 2.4);
+sun.position.set(-5, 10, 6);
+sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048);
+Object.assign(sun.shadow.camera, { left: -6, right: 6, top: 6, bottom: -6 });
+sun.shadow.radius = 4;
+scene.add(sun);
+
+// The board: rings of rounded tiles, pink outside to green in the middle.
+const tileGeo = new RoundedBoxGeometry(STEP - 0.08, TILE_H, STEP - 0.08, 3, 0.07);
+const tileAt = (i, j) => new THREE.Vector3((i - (N - 1) / 2) * STEP, 0, (j - (N - 1) / 2) * STEP);
+for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) {
+  const ring = Math.min(i, j, N - 1 - i, N - 1 - j);
+  const tile = new THREE.Mesh(tileGeo, new THREE.MeshStandardMaterial({ color: RINGS[ring], roughness: 0.6 }));
+  tile.position.copy(tileAt(i, j)).setY(-TILE_H / 2);
+  tile.receiveShadow = true;
+  scene.add(tile);
+}
+
+// A dark rim round every shape, like the game's outline: a copy pushed out along its normals, inside out.
+const outlineMat = new THREE.ShaderMaterial({
+  uniforms: { color: { value: new THREE.Color(RIM) }, thickness: { value: 0.012 } },
+  vertexShader: 'uniform float thickness; void main() { gl_Position = projectionMatrix * modelViewMatrix * vec4(position + normal * thickness, 1.0); }',
+  fragmentShader: 'uniform vec3 color; void main() { gl_FragColor = vec4(color, 1.0); }',
+  side: THREE.BackSide,
+});
+function addOutlines(root) {
+  const meshes = [];
+  root.traverse((o) => { if (o.isMesh) meshes.push(o); });
+  for (const m of meshes) {
+    m.castShadow = true;
+    m.geometry.computeBoundingBox();
+    const size = m.geometry.boundingBox.getSize(new THREE.Vector3());
+    if (Math.min(size.x, size.y, size.z) < 0.03) continue; // eyes, whiskers and other small details go without
+    const rim = new THREE.Mesh(m.geometry, outlineMat);
+    rim.renderOrder = -1;
+    m.add(rim);
+  }
+}
+
+// Each piece stands on a disc in its player's colour, like in the game.
+function disc(colour) {
+  const g = new THREE.Group();
+  const side = new THREE.Mesh(new THREE.CylinderGeometry(0.44, 0.44, 0.2, 48), new THREE.MeshStandardMaterial({ color: new THREE.Color(colour).offsetHSL(0, 0, -0.06), roughness: 0.5 }));
+  side.position.y = 0.1;
+  const top = new THREE.Mesh(new THREE.CylinderGeometry(0.44, 0.44, 0.01, 48), new THREE.MeshStandardMaterial({ color: new THREE.Color(colour).offsetHSL(0, 0, 0.12), roughness: 0.5 }));
+  top.position.y = 0.205;
+  const rim = new THREE.Mesh(side.geometry, outlineMat);
+  rim.scale.set(1.03, 1.05, 1.03);
+  side.castShadow = true;
+  side.add(rim);
+  g.add(side, top);
+  return g;
+}
+
+const loader = new GLTFLoader();
+const draco = new DRACOLoader();
+draco.setDecoderPath('https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/libs/draco/gltf/');
+loader.setDRACOLoader(draco);
+
+const starts = [[0, 1], [1, 5], [5, 6], [6, 2], [3, 3], [2, 2], [4, 4]];
+const pieces = [];
+const taken = new Set();
+const key = (i, j) => `${i},${j}`;
+
+await Promise.all(PIECES.map(async (id, n) => {
+  const gltf = await loader.loadAsync(`../pieces3d/${id}.glb`);
+  const model = gltf.scene;
+  model.scale.setScalar(1.05);
+  model.position.y = 0.21;
+  addOutlines(model);
+  const body = new THREE.Group();
+  body.add(disc(SEATS[n % SEATS.length]), model);
+  const holder = new THREE.Group();
+  holder.add(body);
+  const [i, j] = starts[n];
+  holder.position.copy(tileAt(i, j));
+  holder.rotation.y = -Math.PI / 4 + (n % 2 ? 0.4 : -0.3);
+  taken.add(key(i, j));
+  scene.add(holder);
+  let tail = null;
+  model.traverse((o) => { if (o.name === 'part-tail') tail = o; });
+  pieces.push({ id, holder, body, tail, i, j, hop: null, phase: Math.random() * 6 });
+}));
+status.textContent = `${pieces.length} pieces loaded from Blender. Tap one to make it hop.`;
+
+// Hops: up and over to a free square next door, squash on landing, tail swishing.
+function hop(p) {
+  if (p.hop) return;
+  const options = [];
+  for (let di = -1; di <= 1; di++) for (let dj = -1; dj <= 1; dj++) {
+    const i = p.i + di, j = p.j + dj;
+    if ((di || dj) && i >= 0 && j >= 0 && i < N && j < N && !taken.has(key(i, j))) options.push([i, j]);
+  }
+  if (!options.length) return;
+  const [i, j] = options[Math.floor(Math.random() * options.length)];
+  taken.delete(key(p.i, p.j));
+  taken.add(key(i, j));
+  const from = p.holder.position.clone(), to = tileAt(i, j);
+  const face = Math.atan2(-(to.z - from.z), to.x - from.x); // the models face +x
+  p.hop = { from, to, t0: performance.now(), ms: 650, face, turnFrom: p.holder.rotation.y };
+  p.i = i; p.j = j;
+}
+
+let auto = true;
+document.getElementById('auto').onclick = (e) => { auto = !auto; e.target.classList.toggle('on', auto); };
+document.getElementById('spin').onclick = (e) => { controls.autoRotate = !controls.autoRotate; e.target.classList.toggle('on', controls.autoRotate); };
+setInterval(() => { if (auto && !document.hidden) hop(pieces[Math.floor(Math.random() * pieces.length)]); }, 1100);
+
+const ray = new THREE.Raycaster();
+canvas.addEventListener('pointerup', (e) => {
+  if (e.button !== 0) return;
+  const r = canvas.getBoundingClientRect();
+  ray.setFromCamera(new THREE.Vector2(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1), camera);
+  const hit = ray.intersectObjects(pieces.map((p) => p.holder), true)[0];
+  if (hit) hop(pieces.find((p) => { let o = hit.object; while (o) { if (o === p.holder) return true; o = o.parent; } return false; }));
+});
+
+function resize() {
+  const w = innerWidth, h = innerHeight;
+  renderer.setSize(w, h, false);
+  camera.aspect = w / h;
+  camera.fov = w < h ? 48 : 34; // a phone held upright needs a wider view
+  camera.updateProjectionMatrix();
+}
+addEventListener('resize', resize);
+resize();
+
+const ease = (t) => t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2;
+renderer.setAnimationLoop((now) => {
+  for (const p of pieces) {
+    let swish = Math.sin(now / 700 + p.phase) * 0.12;
+    if (p.hop) {
+      const t = Math.min(1, (now - p.hop.t0) / p.hop.ms);
+      const k = ease(t);
+      p.holder.position.lerpVectors(p.hop.from, p.hop.to, k);
+      p.holder.position.y = Math.sin(Math.PI * t) * 1.1;
+      let dr = p.hop.face - p.hop.turnFrom;
+      dr = Math.atan2(Math.sin(dr), Math.cos(dr));
+      p.holder.rotation.y = p.hop.turnFrom + dr * Math.min(1, t * 3);
+      const squash = t > 0.85 ? Math.sin(((t - 0.85) / 0.15) * Math.PI) * 0.16 : t < 0.12 ? Math.sin((t / 0.12) * Math.PI) * 0.1 : 0;
+      p.body.scale.set(1 + squash * 0.6, 1 - squash, 1 + squash * 0.6);
+      swish = Math.sin(t * Math.PI * 2) * 0.5;
+      if (t >= 1) { p.hop = null; p.body.scale.set(1, 1, 1); }
+    } else {
+      p.body.position.y = Math.abs(Math.sin(now / 900 + p.phase)) * 0.03; // breathing bob, like the game
+    }
+    if (p.tail) p.tail.rotation.z = swish; // the game swings the tail about the same point
+  }
+  controls.update();
+  renderer.render(scene, camera);
+});
+</script>
+</body>
+</html>
