@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Leight art styles</title>
+<style>
+  :root {
+    --bg: #f6f3fb; --card: #ffffff; --line: #e4def0; --text: #2a1f55; --muted: #6f6790;
+    --tile-a: #fbd3e4; --tile-b: #cfe6f7; --tile-c: #fde7b0; --tile-d: #cdeccd;
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #17142a; --card: #221e3a; --line: #352f57; --text: #f0ecff; --muted: #a9a2c8;
+      --tile-a: #4a3050; --tile-b: #2b4058; --tile-c: #4d4530; --tile-d: #2f4a36; color-scheme: dark; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif;
+    padding: 20px max(16px, env(safe-area-inset-right, 0px)) 40px max(16px, env(safe-area-inset-left, 0px)); }
+  main { max-width: 1100px; margin: 0 auto; display: grid; gap: 20px; }
+  h1 { margin: 0; font-size: 26px; }
+  .intro { color: var(--muted); max-width: 62ch; margin: 4px 0 0; }
+  .bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; color: var(--muted); font-size: 14px; }
+  .bar button { font: inherit; color: var(--text); background: var(--card); border: 2px solid var(--line); border-radius: 999px; padding: 6px 14px; cursor: pointer; }
+  .bar button.on { border-color: #e5487f; font-weight: 600; }
+  .grid { display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); }
+  .card { background: var(--card); border: 2px solid var(--line); border-radius: 16px; padding: 12px 14px 14px; display: grid; gap: 8px; min-width: 0; }
+  .card h2 { margin: 0; font-size: 17px; display: flex; gap: 8px; align-items: baseline; }
+  .card h2 .n { color: var(--muted); font-size: 13px; font-weight: 600; min-width: 1.6em; }
+  .card h2 .tag { margin-left: auto; font-size: 11px; letter-spacing: .04em; text-transform: uppercase; color: #e5487f; }
+  .card p { margin: 0; color: var(--muted); font-size: 13.5px; }
+  .row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  .row figure { margin: 0; border-radius: 10px; aspect-ratio: 1; display: grid; place-items: center; overflow: hidden; }
+  .row img { width: 100%; height: 100%; object-fit: contain; }
+  body[data-ground="tiles"] .row figure:nth-child(1) { background: var(--tile-a); }
+  body[data-ground="tiles"] .row figure:nth-child(2) { background: var(--tile-b); }
+  body[data-ground="tiles"] .row figure:nth-child(3) { background: var(--tile-c); }
+  body[data-ground="plain"] .row figure { background: var(--bg); }
+  body[data-ground="dark"] .row figure { background: #1d1a30; }
+  .pixel img { image-rendering: pixelated; }
+</style>
+</head>
+<body data-ground="tiles">
+<main>
+  <header>
+    <h1>Leight: 20 art styles</h1>
+    <p class="intro">The same three pieces (the Tuxedo cat, the chess knight and the old race car) made once in Blender and drawn in 20 different looks. Pick the ones you like; every piece would then be made in that style.</p>
+  </header>
+  <div class="bar">Background:
+    <button type="button" data-g="tiles" class="on">Board squares</button>
+    <button type="button" data-g="plain">Plain</button>
+    <button type="button" data-g="dark">Dark</button>
+  </div>
+  <div class="grid" id="grid"></div>
+</main>
+<script>
+  const pieces = [['cat', 'Tuxedo cat'], ['knight', 'Chess knight'], ['car', 'Old race car']];
+  fetch('styles.json').then((r) => r.json()).then((styles) => {
+    const grid = document.getElementById('grid');
+    styles.forEach((s, i) => {
+      const card = document.createElement('article');
+      card.className = 'card' + (s.id === 'pixel' ? ' pixel' : '');
+      card.innerHTML = `<h2><span class="n">${i + 1}.</span>${s.name}${s.id === 'soft-3d' ? '<span class="tag">Now in the game</span>' : ''}</h2><p>${s.blurb}</p>` +
+        `<div class="row">${pieces.map(([p, name]) => `<figure><img src="img/${s.id}-${p}.webp" alt="${name} in the ${s.name} style" loading="lazy" width="256" height="256"></figure>`).join('')}</div>`;
+      grid.append(card);
+    });
+  });
+  document.querySelectorAll('.bar button').forEach((b) => b.addEventListener('click', () => {
+    document.body.dataset.ground = b.dataset.g;
+    document.querySelectorAll('.bar button').forEach((x) => x.classList.toggle('on', x === b));
+  }));
+</script>
+</body>
+</html>

@@ -1,0 +1,102 @@
+[
+ {
+  "id": "soft-3d",
+  "name": "Soft 3D",
+  "blurb": "The current look: smooth shapes, soft light, a dark outline."
+ },
+ {
+  "id": "cel",
+  "name": "Cel shaded",
+  "blurb": "Cartoon light in three flat bands, with a bold outline, like an animated show."
+ },
+ {
+  "id": "vector",
+  "name": "Flat colour",
+  "blurb": "No shading at all: solid colours and an outline, closest to the flat drawings."
+ },
+ {
+  "id": "clay",
+  "name": "Clay",
+  "blurb": "Hand-pressed modelling clay: lumpy, matte, slightly muted colours."
+ },
+ {
+  "id": "low-poly",
+  "name": "Low poly",
+  "blurb": "Big flat facets, like a gem or a 1990s video game."
+ },
+ {
+  "id": "voxel",
+  "name": "Voxel blocks",
+  "blurb": "Built from small cubes, like a block-building game."
+ },
+ {
+  "id": "plastic",
+  "name": "Toy plastic",
+  "blurb": "Shiny, bright moulded plastic, like a toy from a box."
+ },
+ {
+  "id": "wood",
+  "name": "Painted wood",
+  "blurb": "Carved wooden toys with the grain showing through thin paint."
+ },
+ {
+  "id": "marble",
+  "name": "Marble statue",
+  "blurb": "Carved from veined white marble, like a museum piece."
+ },
+ {
+  "id": "gold",
+  "name": "Gold trophy",
+  "blurb": "Solid polished gold, like a prize on a shelf."
+ },
+ {
+  "id": "chrome",
+  "name": "Chrome",
+  "blurb": "Mirror-bright metal that reflects the room."
+ },
+ {
+  "id": "glass",
+  "name": "Glass",
+  "blurb": "Clear tinted glass, catching the light."
+ },
+ {
+  "id": "gummy",
+  "name": "Gummy sweet",
+  "blurb": "Glossy, see-through jelly sweets in bright colours."
+ },
+ {
+  "id": "felt",
+  "name": "Felt plush",
+  "blurb": "Soft fuzzy felt, like a stuffed toy."
+ },
+ {
+  "id": "porcelain",
+  "name": "Blue porcelain",
+  "blurb": "Glazed white china with cobalt-blue colouring."
+ },
+ {
+  "id": "bronze",
+  "name": "Bronze",
+  "blurb": "Cast bronze with green patina settling in the creases."
+ },
+ {
+  "id": "neon",
+  "name": "Neon wire",
+  "blurb": "Dark shapes traced with glowing lines in each part’s colour."
+ },
+ {
+  "id": "hologram",
+  "name": "Hologram",
+  "blurb": "A see-through blue projection with scan lines."
+ },
+ {
+  "id": "sketch",
+  "name": "Pencil sketch",
+  "blurb": "Wobbly pencil lines on paper-white shapes, like a drawing in a notebook."
+ },
+ {
+  "id": "pixel",
+  "name": "Pixel art",
+  "blurb": "Rendered tiny and blown up, for a chunky retro look."
+ }
+]
