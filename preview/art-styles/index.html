@@ -29,6 +29,7 @@
   .card h2 .n { color: var(--muted); font-size: 13px; font-weight: 600; min-width: 1.6em; }
   .card h2 .tag { margin-left: auto; font-size: 11px; letter-spacing: .04em; text-transform: uppercase; color: #e5487f; }
   .card p { margin: 0; color: var(--muted); font-size: 13.5px; }
+  .card p.about { color: var(--text); }
   .row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
   .row figure { margin: 0; border-radius: 10px; aspect-ratio: 1; display: grid; place-items: center; overflow: hidden; }
   .row img { width: 100%; height: 100%; object-fit: contain; }
@@ -44,7 +45,7 @@
 <main>
   <header>
     <h1>Leight: 20 art styles</h1>
-    <p class="intro">The same three pieces (the Tuxedo cat, the chess knight and the old race car) made once in Blender and drawn in 20 different looks. Pick the ones you like; every piece would then be made in that style.</p>
+    <p class="intro">A cat, a horse and a car, designed afresh for each of 20 looks: every style has its own take on the shapes, not just its own paint. Pick the ones you like; every piece would then be made in that style.</p>
   </header>
   <div class="bar">Background:
     <button type="button" data-g="tiles" class="on">Board squares</button>
@@ -54,13 +55,13 @@
   <div class="grid" id="grid"></div>
 </main>
 <script>
-  const pieces = [['cat', 'Tuxedo cat'], ['knight', 'Chess knight'], ['car', 'Old race car']];
+  const pieces = [['cat', 'Cat'], ['knight', 'Horse'], ['car', 'Car']];
   fetch('styles.json').then((r) => r.json()).then((styles) => {
     const grid = document.getElementById('grid');
     styles.forEach((s, i) => {
       const card = document.createElement('article');
       card.className = 'card' + (s.id === 'pixel' ? ' pixel' : '');
-      card.innerHTML = `<h2><span class="n">${i + 1}.</span>${s.name}${s.id === 'soft-3d' ? '<span class="tag">Now in the game</span>' : ''}</h2><p>${s.blurb}</p>` +
+      card.innerHTML = `<h2><span class="n">${i + 1}.</span>${s.name}${s.id === 'soft-3d' ? '<span class="tag">Now in the game</span>' : ''}</h2><p>${s.blurb}</p><p class="about">${s.about}</p>` +
         `<div class="row">${pieces.map(([p, name]) => `<figure><img src="img/${s.id}-${p}.webp" alt="${name} in the ${s.name} style" loading="lazy" width="256" height="256"></figure>`).join('')}</div>`;
       grid.append(card);
     });
