@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
-    <title>Leight preview (phase-2 9ddf084)</title>
+    <title>Leight preview (phase-2 ce7b9ec)</title>
     <meta name="description" content="Leap within Eight: the last-player-standing board game." />
     <meta name="theme-color" content="#fff1fa" />
     <link rel="manifest" href="./manifest.webmanifest" />
@@ -13,10 +13,22 @@
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="apple-mobile-web-app-title" content="Leight" />
-    <script type="module" crossorigin src="./assets/index-BvLK0oAW.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-BUpspCYJ.css">
+    <script type="module" crossorigin src="./assets/index-sGRobIMu.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-UIpEgIvz.css">
   </head>
   <body>
     <div id="app"></div>
+    <script>
+      // Written in old-style JavaScript on purpose: if the device's browser engine is too old to run
+      // the game, the game never starts, so say what to update instead of leaving a blank screen.
+      setTimeout(function () {
+        var app = document.getElementById('app');
+        if (app && !app.firstChild) {
+          app.innerHTML = '<div class="panel home"><h1>Leight</h1><p>Leight needs a newer browser engine than this device has.</p>' +
+            '<p>On Android, open the Play Store and update <b>Android System WebView</b> and <b>Chrome</b>, then open Leight again.</p>' +
+            '<p>On other devices, update your web browser.</p></div>';
+        }
+      }, 6000);
+    </script>
   </body>
 </html>
