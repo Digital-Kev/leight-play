@@ -1,0 +1,24 @@
+<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+  <!-- Leight app icon: 27B Stencil, yellow on plum. scripts/make-icons.mjs draws the same shapes into the PNGs. -->
+  <defs>
+    <linearGradient id="sheen" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff" stop-opacity=".10"/>
+      <stop offset=".6" stop-color="#fff" stop-opacity="0"/>
+    </linearGradient>
+    <!-- Stencil cuts, all 3.6 wide: where the L's foot meets its stem, and the top and bottom of the 8. -->
+    <mask id="cuts" maskUnits="userSpaceOnUse" x="0" y="0" width="100" height="100">
+      <rect width="100" height="100" fill="#fff"/>
+      <rect x="26" y="66" width="3.6" height="16"/>
+      <rect x="65.7" y="18" width="3.6" height="16"/>
+      <rect x="65.7" y="66" width="3.6" height="16"/>
+    </mask>
+  </defs>
+  <rect width="100" height="100" fill="#1d1638"/>
+  <g mask="url(#cuts)">
+    <!-- The L's foot ends at x 46, leaving the same 3.6 gap to the 8 as the cuts. -->
+    <path d="M14 20h12v48h20v12H14z" fill="#ffc93c"/>
+    <circle cx="67.5" cy="61" r="13" fill="none" stroke="#ffc93c" stroke-width="12"/>
+    <circle cx="67.5" cy="37" r="11" fill="none" stroke="#ffc93c" stroke-width="12"/>
+  </g>
+  <rect width="100" height="100" fill="url(#sheen)"/>
+</svg>
